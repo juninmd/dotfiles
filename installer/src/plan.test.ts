@@ -17,6 +17,13 @@ test("every module installs on at least Linux and every profile module on all th
   for (const m of cat.modules.filter((m) => inProfiles.has(m.id))) expect(Object.keys(m.install).sort()).toEqual(["linux", "macos", "windows"]);
 });
 
+test("every module has the metadata the catalog UI and docs rely on", () => {
+  for (const m of cat.modules) {
+    for (const field of [m.id, m.name, m.desc, m.category] as const)
+      expect(typeof field === "string" && field.trim().length > 0).toBe(true);
+  }
+});
+
 test("module ids are unique and every script ref exists in the repo", () => {
   expect(new Set(cat.modules.map((m) => m.id)).size).toBe(cat.modules.length);
   for (const m of cat.modules) for (const st of Object.values(m.install))
@@ -46,6 +53,10 @@ test("modules without a step for the OS are skipped, not failed", () => {
 test("shell metacharacters in a ref are rejected", () => {
   expect(() => stepToArgv({ kind: "apt", ref: "git; rm -rf /" })).toThrow();
   expect(() => stepToArgv({ kind: "apt", ref: "$(whoami)" })).toThrow();
+});
+
+test("an unknown step kind fails loudly instead of spawning an empty command", () => {
+  expect(() => stepToArgv({ kind: "snap", ref: "git" } as never)).toThrow(/unsupported step kind/);
 });
 
 test("unknown module id fails loudly", () => {

@@ -2513,6 +2513,7 @@
       "id": "fish",
       "name": "Fish",
       "desc": "Added fish",
+      "category": "shell",
       "install": {
         "linux": {
           "kind": "script",
@@ -4452,6 +4453,7 @@
       "id": "kitty",
       "name": "Kitty",
       "desc": "Added kitty",
+      "category": "terminal",
       "install": {
         "linux": {
           "kind": "script",
