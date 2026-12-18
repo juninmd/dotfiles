@@ -15,6 +15,7 @@ export function stepToArgv(step: Step, root = ""): string[] {
     // Refs are relative to the repo; resolving them keeps the step working from any cwd.
     case "script": return ["bash", root ? join(root, step.ref) : step.ref];
     case "npm": return ["npm", "install", "-g", step.ref];
+    default: throw new Error(`unsupported step kind: ${(step as { kind: string }).kind}`);
   }
 }
 

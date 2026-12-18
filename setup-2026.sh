@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -7,20 +6,32 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DRY_RUN=false
 PROFILE=""
 
-# Ensure gum is available for an interactive experience
 TMP_GUM_DIR=""
-if ! command -v gum &> /dev/null; then
-    echo "Baixando 'gum' temporariamente para uma melhor interface..."
-    TMP_GUM_DIR=$(mktemp -d)
-    wget -qO "$TMP_GUM_DIR/gum.tar.gz" https://github.com/charmbracelet/gum/releases/download/v0.14.3/gum_0.14.3_Linux_x86_64.tar.gz
-    # The tarball directly contains the 'gum' binary
-    tar -xzf "$TMP_GUM_DIR/gum.tar.gz" -C "$TMP_GUM_DIR" --strip-components=1 gum_0.14.3_Linux_x86_64/gum
-    chmod +x "$TMP_GUM_DIR/gum"
-    rm "$TMP_GUM_DIR/gum.tar.gz"
+GUM="gum"
+trap 'if [ -n "${TMP_GUM_DIR:-}" ] && [ -d "$TMP_GUM_DIR" ]; then rm -rf "$TMP_GUM_DIR"; fi' EXIT
+
+setup_gum() {
+  command -v gum &> /dev/null && { GUM="gum"; return 0; }
+  local arch asset
+  case "$(uname -m)" in
+    x86_64|amd64) arch=x86_64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) return 0 ;;
+  esac
+  asset="gum_0.14.3_Linux_${arch}.tar.gz"
+  TMP_GUM_DIR=$(mktemp -d)
+  echo "Baixando 'gum' temporariamente para uma melhor interface..."
+  if wget -qO "$TMP_GUM_DIR/gum.tar.gz" "https://github.com/charmbracelet/gum/releases/download/v0.14.3/$asset" \
+    && tar -xzf "$TMP_GUM_DIR/gum.tar.gz" -C "$TMP_GUM_DIR" --strip-components=1 "gum_0.14.3_Linux_${arch}/gum" \
+    && chmod +x "$TMP_GUM_DIR/gum"; then
+    rm -f "$TMP_GUM_DIR/gum.tar.gz"
     GUM="$TMP_GUM_DIR/gum"
-else
-    GUM="gum"
-fi
+  else
+    echo "Aviso: não foi possível baixar 'gum'; usando interface simples." >&2
+    rm -rf "$TMP_GUM_DIR"
+    TMP_GUM_DIR=""
+  fi
+}
 
 log() {
   if command -v "$GUM" &> /dev/null; then
@@ -85,10 +96,6 @@ run_module() {
   local total_mods="$3"
   local script="$ROOT_DIR/programas/$module/setup.sh"
 
-  if [[ ! -x "$script" ]]; then
-    chmod +x "$script"
-  fi
-
   local progress_prefix="[$current_idx/$total_mods]"
 
   if [[ "$DRY_RUN" == true ]]; then
@@ -98,6 +105,9 @@ run_module() {
     run_step "$progress_prefix Executando módulo: $module" "$script"
     SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
   else
+    if [[ ! -x "$script" ]]; then
+      chmod +x "$script"
+    fi
     if command -v "$GUM" &> /dev/null; then
       local bar="$(draw_progress_bar "$current_idx" "$total_mods")"
       if "$GUM" spin --spinner globe --spinner.foreground "#36f9f6" --title "$bar $($GUM style --foreground "#bd93f9" "⚙") $($GUM style --foreground "#fede5d" "$progress_prefix Instalando:") $($GUM style --foreground "#36f9f6" "$module...")" -- bash -c '"$1" > "/tmp/setup-2026-$2.log" 2>&1' -- "$script" "$module"; then
@@ -124,7 +134,12 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --profile)
-      PROFILE="${2:-}"
+      if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
+        log "A opção --profile requer um perfil (minimal, dev, full ou ai-dev)."
+        usage
+        exit 1
+      fi
+      PROFILE="$2"
       shift 2
       ;;
     -h|--help)
@@ -138,6 +153,19 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+case "$PROFILE" in
+  ""|minimal|dev|full|ai-dev) ;;
+  *)
+    log "Perfil inválido: $PROFILE"
+    usage
+    exit 1
+    ;;
+esac
+
+if [[ -z "$PROFILE" || "$DRY_RUN" == false ]]; then
+  setup_gum
+fi
 
 if [[ -z "$PROFILE" ]]; then
   if command -v "$GUM" &> /dev/null; then
@@ -961,9 +989,4 @@ else
   log "Finalizado com sucesso em ${ELAPSED_MINUTES}m ${ELAPSED_SECONDS}s. Reinicie seu terminal."
   log "Sucesso: $SUCCESS_COUNT | Falha: $FAIL_COUNT"
   log "Logs de instalação disponíveis em: /tmp/setup-2026-*.log"
-fi
-
-# Cleanup
-if [ -n "$TMP_GUM_DIR" ] && [ -d "$TMP_GUM_DIR" ]; then
-    rm -rf "$TMP_GUM_DIR"
 fi
