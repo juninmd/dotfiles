@@ -4,7 +4,7 @@
 <pre><span class="d">┌</span>  <span class="tag"> dotfiles </span>  <span class="d">instalador oficial · Linux</span>
 <span class="d">│</span>
 <span class="c">◆</span>  Escolha um perfil
-<span class="d">│</span>  <span class="p">●</span> Dev <span class="d">Minimal + runtimes, containers · 9 apps</span>
+<span class="d">│</span>  <span class="p">●</span> Dev <span class="d">Minimal + runtimes, containers e produtividade · 18 apps</span>
 <span class="d">│</span>  ○ Minimal
 <span class="d">│</span>  ○ AI Dev
 <span class="d">│</span>  ○ Personalizado

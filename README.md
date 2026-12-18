@@ -19,7 +19,7 @@ Pré-requisitos: [Bun](https://bun.sh) e `git`. O instalador em si não exige No
 ```bash
 git clone https://github.com/juninmd/dotfiles.git
 cd dotfiles/installer
-bun install
+bun install --frozen-lockfile
 bun src/index.ts --help
 ```
 
@@ -52,15 +52,19 @@ Os passos `script` rodam `programas/<id>/setup.sh` de um clone do repositório. 
 
 ### Instalador shell legado (Linux)
 
-O repositório mantém `setup.sh` e `setup-2026.sh`, que não dependem do binário publicado e executam os scripts de `programas/`:
+O repositório mantém dois entry points shell que não dependem do binário publicado e executam os scripts de `programas/`:
+
+- `./setup-2026.sh` é o instalador com interface gum (opcional, baixada só quando necessário) e flags próprias: `--dry-run`, `--profile minimal|dev|full|ai-dev` e `--help`.
+- `bash setup.sh` é o script legado interativo com menu `whiptail`; ele não aceita `--profile` nem `--dry-run`.
 
 ```bash
 git clone https://github.com/juninmd/dotfiles.git
 cd dotfiles
+./setup-2026.sh --help
 ./setup-2026.sh --profile dev --dry-run
 ```
 
-O `--dry-run` imprime cada módulo sem rodar o `setup.sh` correspondente. É uma alternativa ao instalador TUI, com a mesma base de scripts e opções próprias de perfil.
+O `--dry-run` do `setup-2026.sh` imprime cada módulo sem rodar o `setup.sh` correspondente. Os perfis do `setup-2026.sh` são listas próprias (por exemplo, `minimal` tem 34 módulos e `dev` tem 98) e não são os mesmos perfis do catálogo do instalador TUI; use `--profile` conforme o instalador escolhido.
 
 ## Uso
 
@@ -119,33 +123,36 @@ Em macOS e Windows, a maior parte do catálogo é só instalação de pacote; a 
 - **Scripts são bash.** No Linux (e em 6 módulos de macOS), o catálogo executa `bash programas/<id>/setup.sh`. Esses scripts usam `sudo`, gerenciadores de pacote e, em alguns casos, instaladores remotos. Leia o script do módulo antes de rodar em uma máquina importante.
 - **Dry-run não é transação.** Ele mostra o plano e não executa nada, mas não simula o interior dos scripts; um `setup.sh` pode fazer mais do que o rótulo sugere.
 - **Não há uninstall nem rollback.** O instalador não registra um manifesto do que foi alterado e não remove pacotes, arquivos de configuração ou linhas adicionadas ao shell. Os backups existem apenas onde o script os cria.
-- **Logs.** O instalador novo descarta stdout/stderr; o `setup-2026.sh` legado grava `/tmp/setup-2026-*.log`.
+- **Logs.** O instalador novo descarta stdout/stderr; o `setup-2026.sh` legado grava `/tmp/setup-2026-*.log` quando executa com a interface gum (na interface simples, o progresso vai para o terminal).
 
 ## Estrutura
 
 ```text
 installer/
 ├── catalog/catalog.json   # 466 módulos + 3 perfis
-├── src/index.ts           # parsing de flags e entrada
+├── src/index.ts           # entrada e resolução do DOTFILES_DIR
+├── src/args.ts            # parsing estrito de flags
 ├── src/plan.ts            # módulo -> argv por SO
 ├── src/run.ts             # Bun.spawn (ou no-op no dry-run)
 ├── src/platform.ts        # win32/darwin/linux
 ├── src/ui.ts              # TUI com @clack/prompts
-└── src/types.ts
+├── src/types.ts
+└── src/*.test.ts          # testes de args, plan e run
 programas/<id>/setup.sh    # receitas Linux (+ algumas macOS/Windows)
+programas/common/          # helpers compartilhados (cargo/go)
 docs/                      # site VitePress, install.sh e install.ps1
 setup.sh, setup-2026.sh    # instaladores shell legados (Linux)
 utils/                     # utilitários dos scripts
 ```
 
-O catálogo tem 466 módulos e todos trazem um passo para Linux, macOS e Windows. O teste `plan.test.ts` garante Linux para todos e os três sistemas para cada módulo referenciado por um perfil. As categorias incluem `cli` (223), `terminal` (50), `files` (38), `devops` (37), `data` (30) e `ai` (19).
+O catálogo tem 466 módulos e todos trazem um passo para Linux, macOS e Windows. O teste `plan.test.ts` garante Linux para todos e os três sistemas para cada módulo referenciado por um perfil. As categorias incluem `cli`, `terminal`, `files`, `devops`, `data`, `git`, `ai`, `network`, `security`, `editor` e `utils`; `installer/catalog/catalog.json` é a fonte de verdade.
 
 ## Desenvolvimento
 
 Site (VitePress 1.6.4):
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm docs:dev
 pnpm docs:build
 ```
@@ -154,7 +161,7 @@ Instalador:
 
 ```bash
 cd installer
-bun install
+bun install --frozen-lockfile
 bun test
 bun run typecheck
 bun run build
@@ -162,13 +169,14 @@ bun run build
 
 | Workflow | O que roda |
 |---|---|
-| `installer.yml` | Em PR que mexe em `installer/**`: `bun install --frozen-lockfile`, `typecheck` e `bun test`. Em tag `v*`, compila cinco alvos e publica os binários + `SHA256SUMS` |
-| `docs.yml` | Build do VitePress e deploy no GitHub Pages em push para `master` |
-| `validate.yml` | Gate de validação de PR/push |
-| `security.yml` | Varredura de segredos (Gitleaks) |
-| `sast.yml` | Análise estática (Semgrep), em modo relatório |
-| `release-drafter.yml` | Mantém o rascunho de release |
-| `dependabot-auto-merge.yml` | Auto-merge de PRs do Dependabot com checks verdes |
+| `installer.yml` | Em PR que mexe em `installer/**`: `bun install --frozen-lockfile`, `bun run typecheck` e `bun test`. Em tag `v*`, compila cinco alvos e publica os binários + `SHA256SUMS` |
+| `docs.yml` | Build do VitePress e deploy no GitHub Pages em push para `master` (paths de `docs/**`, `package.json`, `pnpm-lock.yaml` e `installer/catalog/**`) |
+| `validate.yml` | Gate de validação de PR/push (workflow reutilizável do `base-actions`) |
+| `security.yml` | Varredura de segredos (Gitleaks) em push para `main`/`master` |
+| `sast.yml` | Análise estática (Semgrep) em push para `main`/`master` e `workflow_dispatch`, em modo relatório |
+| `release-drafter.yml` | Mantém o rascunho de release em push em `master` e eventos de PR |
+
+Não há workflow de auto-merge de Dependabot neste repositório; PRs de dependências seguem revisão normal.
 
 ### Como contribuir com um módulo
 
