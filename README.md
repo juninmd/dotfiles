@@ -174,6 +174,7 @@ bun run build
 | `validate.yml` | Gate de validação de PR/push (workflow reutilizável do `base-actions`) |
 | `security.yml` | Varredura de segredos (Gitleaks) em push para `main`/`master` |
 | `sast.yml` | Análise estática (Semgrep) em push para `main`/`master` e `workflow_dispatch`, em modo relatório |
+| `comments-scan.yml` | Varredura de segredos em issues, PRs, revisões e comentários (eventos + varredura semanal) |
 | `release-drafter.yml` | Mantém o rascunho de release em push em `master` e eventos de PR |
 
 Não há workflow de auto-merge de Dependabot neste repositório; PRs de dependências seguem revisão normal.
