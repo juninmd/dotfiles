@@ -11,4 +11,5 @@ else
     install_go_package() { go install "$1"; }
 fi
 
-printf "%b\n" "${c}Installing fnm...${r}"\ncurl -fsSL https://fnm.vercel.app/install | bash
+printf "%b\n" "${c}Installing fnm...${r}"
+curl -fsSL https://fnm.vercel.app/install | bash
