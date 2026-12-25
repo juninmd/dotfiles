@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Catalog, Module, OS, PlannedCommand, Step } from "./types";
 
@@ -41,3 +42,7 @@ export function buildPlan(mods: Module[], os: OS, root = ""): { commands: Planne
     commands.unshift({ moduleId: "apt-update", argv: ["sudo", "apt-get", "update"], label: "apt update" });
   return { commands, skipped };
 }
+
+/** Script steps whose file is not on disk: the compiled binary ships without `programas/`. */
+export const missingScripts = (commands: PlannedCommand[]): PlannedCommand[] =>
+  commands.filter((c) => c.argv[0] === "bash" && !existsSync(c.argv[1]!));
