@@ -13,7 +13,12 @@ function bail(v: unknown): asserts v is Exclude<typeof v, symbol> {
 }
 
 export async function start(catalog: Catalog, os: OS, opts: Options): Promise<void> {
-  console.clear();
+  // Without a terminal the menu would wait forever for a key that cannot arrive.
+  if (!process.stdin.isTTY && !(opts.profile && (opts.yes || opts.dryRun))) {
+    console.error("Sem terminal interativo. Use --profile <nome> com --yes (instala) ou --dry-run (só mostra o plano).");
+    process.exit(2);
+  }
+  if (process.stdout.isTTY) console.clear();
   p.intro(pc.bgMagenta(pc.black(" dotfiles ")) + pc.dim(`  instalador oficial · ${OS_LABEL[os]}`));
   if (opts.dryRun) p.log.warn("Modo --dry-run: nada será instalado.");
 
