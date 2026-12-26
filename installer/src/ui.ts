@@ -34,8 +34,9 @@ export async function start(catalog: Catalog, os: OS, opts: Options): Promise<vo
     if (choice === "custom") {
       const available = catalog.modules.filter((m) => m.install[os]);
       const picked = await p.autocompleteMultiselect({
-        message: `Digite para filtrar · espaço marca · enter confirma (${available.length} módulos em ${OS_LABEL[os]})`,
+        message: `Digite para filtrar · Tab marca · Enter confirma (${available.length} módulos em ${OS_LABEL[os]})`,
         options: available.map((m) => ({ value: m.id, label: m.name, hint: `${m.category} · ${m.desc}` })),
+        required: true, // Enter with nothing marked used to end in "Tudo pronto" with an empty plan
       });
       bail(picked);
       ids = picked as string[];
