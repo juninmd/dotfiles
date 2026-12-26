@@ -13,4 +13,5 @@ want="$(grep " $name\$" "$tmp/SHA256SUMS" | cut -d' ' -f1)"
 if command -v sha256sum >/dev/null 2>&1; then got="$(sha256sum "$tmp/$name" | cut -d' ' -f1)"; else got="$(shasum -a 256 "$tmp/$name" | cut -d' ' -f1)"; fi
 [ "$want" = "$got" ] || { echo "checksum mismatch" >&2; exit 1; }
 chmod +x "$tmp/$name"
-"$tmp/$name" "$@"
+# In `curl | sh` stdin is the pipe that carried this script, so the menus need the terminal itself.
+if [ ! -t 0 ] && (: </dev/tty) 2>/dev/null; then "$tmp/$name" "$@" </dev/tty; else "$tmp/$name" "$@"; fi
