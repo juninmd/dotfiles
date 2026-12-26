@@ -1,6 +1,6 @@
 import * as p from "@clack/prompts";
 import pc from "picocolors";
-import { buildPlan, resolveModules } from "./plan";
+import { buildPlan, missingScripts, resolveModules } from "./plan";
 import { runCommand } from "./run";
 import type { Catalog, OS } from "./types";
 
@@ -51,6 +51,14 @@ export async function start(catalog: Catalog, os: OS, opts: Options): Promise<vo
   const { commands, skipped } = buildPlan(resolveModules(catalog, ids), os, opts.root);
   p.note(commands.map((c) => `${pc.cyan("›")} ${c.label}`).join("\n") || "(vazio)", `Plano · ${commands.length} passos`);
   if (skipped.length) p.log.info(`Sem suporte em ${OS_LABEL[os]}: ${skipped.map((m) => m.name).join(", ")}`);
+
+  const missing = missingScripts(commands);
+  if (missing.length) {
+    p.log.error(`${missing.length} de ${commands.length} passos usam scripts que não estão em ${opts.root}.\nBaixe o repositório e aponte DOTFILES_DIR para ele:\n`
+      + pc.cyan("git clone https://github.com/juninmd/dotfiles.git ~/dotfiles\nexport DOTFILES_DIR=~/dotfiles"));
+    // Stop before the first command, so the machine is not left half installed.
+    if (!opts.dryRun) { p.cancel("Nada foi alterado."); process.exit(1); }
+  }
 
   if (!opts.yes && !opts.dryRun) {
     const ok = await p.confirm({ message: "Executar o plano?" });

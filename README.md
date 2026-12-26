@@ -48,7 +48,7 @@ irm https://juninmd.github.io/dotfiles/install.ps1 -OutFile install.ps1
 
 No macOS/Linux, `curl … | sh` sem argumentos abre a TUI no terminal, e o `sh -s --` encaminha os argumentos ao script. Sem terminal (CI, cron), use `--profile <nome>` com `--yes` ou `--dry-run`; sem isso o instalador sai com código 2 em vez de esperar uma tecla. Nos dois casos, o script roda o binário temporário e apaga o diretório ao final. No Windows, `@args` só é preenchido quando o script é chamado com argumentos — por isso o `irm | iex` sem parâmetros abre a TUI, mas não aceita flags.
 
-Os passos `script` rodam `programas/<id>/setup.sh` de um clone do repositório. Rodando pelo código (`bun src/index.ts`) o caminho é resolvido sozinho; o binário compilado não traz os scripts, então aponte `DOTFILES_DIR` para um clone (`DOTFILES_DIR=~/dotfiles ./dotfiles`).
+Os passos `script` rodam `programas/<id>/setup.sh` de um clone do repositório. Rodando pelo código (`bun src/index.ts`) o caminho é resolvido sozinho; o binário compilado não traz os scripts, então aponte `DOTFILES_DIR` para um clone (`DOTFILES_DIR=~/dotfiles ./dotfiles`). Se algum script do plano não for encontrado, o instalador avisa e para antes do primeiro comando.
 
 ### Instalador shell legado (Linux)
 
