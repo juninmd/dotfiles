@@ -188,17 +188,25 @@ Não há workflow de auto-merge de Dependabot neste repositório; PRs de depend�
 
 O `AGENTS.md` do repositório pede no máximo **150 linhas por arquivo** e o ciclo plano → ação → validação.
 
-## Imagens
+## Telas
 
-> [!NOTE]
-> **Mockups ilustrativos.** As telas abaixo foram geradas em HTML com dados fictícios (Playwright) e não são capturas de uma instalação real.
+Capturas reais, feitas no Linux com `--dry-run`. Nada foi instalado para tirá-las.
+
+| Menu de perfis | Seleção módulo a módulo |
+|---|---|
+| <img src="docs/readme/menu.png" alt="Menu do instalador com os perfis Minimal, Dev, AI Dev e Personalizado"> | <img src="docs/readme/custom.png" alt="Lista filtrada pela palavra docker, com oito módulos encontrados"> |
 
 <p align="center">
-  <img src="docs/readme/installer.png" alt="Instalador TUI — mockup ilustrativo com dados fictícios" width="100%">
+  <img src="docs/readme/installer.png" alt="Plano do perfil minimal, com seis passos, e a simulação concluída" width="70%">
   <br>
-  <sub>Instalador TUI — dados fictícios.</sub>
+  <sub>O plano aparece inteiro antes de qualquer comando.</sub>
 </p>
 
+<p align="center">
+  <img src="docs/readme/site-catalog.png" alt="Página Catálogo de módulos do site, com filtro e a tabela de 466 módulos" width="100%">
+  <br>
+  <sub><a href="https://juninmd.github.io/dotfiles/catalog">Catálogo no site</a>, com filtro por nome, categoria ou descrição.</sub>
+</p>
 
 ## Limitações
 
