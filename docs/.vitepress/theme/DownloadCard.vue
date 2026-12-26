@@ -55,9 +55,10 @@ async function copy() {
 .tabs button.on { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
 .tabs button:focus-visible, .copy:focus-visible, .asset:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .hint { color: var(--vp-c-text-2); font-size: 14px; margin: 14px 0 8px; }
-.cmd { display: flex; gap: 12px; align-items: center; background: #0d0b14; border-radius: 10px; padding: 12px 16px; overflow-x: auto; }
-.cmd code { color: #36f9f6; white-space: nowrap; flex: 1; background: none; }
-.copy { color: #ff7edb; background: none; border: 1px solid #ff7edb66; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.cmd { display: flex; gap: 12px; align-items: center; background: #0d0b14; border-radius: 10px; padding: 12px 16px; }
+/* The command wraps, so neither its end nor the copy button leaves the box. */
+.cmd code { color: #36f9f6; overflow-wrap: anywhere; flex: 1; min-width: 0; background: none; }
+.copy { flex: none; color: #ff7edb; background: none; border: 1px solid #ff7edb66; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 .assets { display: flex; gap: 10px; flex-wrap: wrap; }
 .asset { padding: 8px 14px; border-radius: 8px; background: var(--vp-c-brand-1); color: #1a1022 !important; font-weight: 600; text-decoration: none; }
 .asset.ghost { background: transparent; border: 1px solid var(--vp-c-divider); color: var(--vp-c-text-1) !important; }
