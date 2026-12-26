@@ -69,7 +69,7 @@ O `--dry-run` do `setup-2026.sh` imprime cada módulo sem rodar o `setup.sh` cor
 ## Uso
 
 ```text
-dotfiles [--profile <nome>] [--dry-run] [--yes]
+dotfiles [--profile <nome>] [--dry-run] [--yes] [--list] [--version]
 ```
 
 | Flag | Efeito |
@@ -77,7 +77,9 @@ dotfiles [--profile <nome>] [--dry-run] [--yes]
 | `--profile <nome>` | Usa um perfil do catálogo (`minimal`, `dev`, `ai-dev`) sem abrir o seletor |
 | `--dry-run` | Monta e imprime o plano; nenhum comando é executado |
 | `--yes` | Pula a confirmação “Executar o plano?” |
-| `--help`, `-h` | Mostra o uso e a lista de perfis |
+| `--list` | Lista os perfis e os módulos de cada um; com `--profile <nome>`, mostra módulo a módulo como ele é instalado no seu sistema |
+| `--version`, `-v` | Mostra a versão |
+| `--help`, `-h` | Mostra cada opção, exemplos e códigos de saída |
 
 Sem argumentos, a TUI pergunta o perfil e oferece **Personalizado**, que filtra os módulos com suporte ao seu sistema e permite marcar vários com busca por nome/categoria. Um perfil desconhecido, uma flag inexistente (ex.: `--dryrun`) ou `--profile` sem valor encerram com código `2` sem instalar nada; se algum módulo falhar, o instalador termina com código `1` e lista os que falharam.
 
